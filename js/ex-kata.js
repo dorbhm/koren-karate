@@ -1,0 +1,224 @@
+/* KOREN KARATE — ex-kata.js
+   Category 3, kata (08 on the coach's sheet): Heian Shodan, 21 moves.
+
+   Sources: reference video 2 (u-iP1nBHR_s), studied frame by frame;
+   themartialway.com.au and shotokankarateonline.com step-by-step guides.
+   Both guides list 21 moves with kiai at moves 9 and 17.
+
+   Directions (front = where the child faces at yoi; yaw + = left):
+    1 left  (turn left)          gedan barai L, zenkutsu
+    2 left                        oi zuki R
+    3 right (turn 180 clockwise)  gedan barai R
+    4 right                       tettsui uchi R; right foot drawn back a little
+                                  (video 2 at 16.8-17.0 s; shotokankarateonline)
+    5 right                       oi zuki L
+    6 front (turn left)           gedan barai L
+    7-9 front                     age uke R, L, R; before each one the other hand
+                                  OPENS in front of the forehead (video 2 at
+                                  20.2-21.4 s; themartialway). Kiai on 9.
+   10 right (270 turn over the left shoulder)  gedan barai L
+   11 right                       oi zuki R
+   12 left (turn 180 clockwise)   gedan barai R
+   13 left                        oi zuki L
+   14 back (turn left)            gedan barai L
+   15-17 back                     oi zuki R, L, R. Kiai on 17.
+   18 left (270 turn over the left shoulder)  shuto uke L, kokutsu dachi
+   19 forward-left diagonal       shuto uke R
+   20 right (turn 135 clockwise)  shuto uke R
+   21 forward-right diagonal      shuto uke L
+   Yame: back to yoi facing the front.
+   The two guides disagree on how the 270 turns are counted (some say 90);
+   only the 270 reading ends facing the side that lets moves 6 and 14 both
+   turn left onto the centre line, as both guides describe them.
+
+   Hands: fists everywhere except the open hand before each age uke
+   (moves 7-9) and both hands in the shuto uke (moves 18-21).
+   Hips: half-turned (hanmi) for blocks and the hammer fist, square
+   (shomen) for punches (shotokankarateonline). */
+(function (global) {
+  'use strict';
+
+  var Rig = global.KKRig, M = global.KKMotion, MV = global.KKMoves;
+
+  function zk(h, front, anchor, hips) { return M.stance('zenkutsu', h, front, anchor, hips || 'hanmi'); }
+  function kk(h, front, anchor) { return M.stance('kokutsu', h, front, anchor); }
+  function P(st, L, R, o) { return M.pose(st, L, R, o); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* The front foot drawn back a little (move 4). */
+  function shorten(st, side, amt) {
+    var s = clone(st), f = Rig.fwd(st.heading);
+    s.feet[side].x -= f[0] * amt; s.feet[side].z -= f[2] * amt;
+    s.pelvis.x -= f[0] * amt * 0.55; s.pelvis.z -= f[2] * amt * 0.55;
+    return s;
+  }
+
+  var MOVES = [
+    null,
+    { he: 'פְּנֵה שְׂמֹאלָה וַחֲסֹם לְמַטָּה', term: 'גֶּדַאן בָּרַאי', en: 'Gedan Barai', lead: 'L' },
+    { he: 'צְעַד וְאֶגְרוֹף יָמִין', term: 'אוֹי זוּקִי', en: 'Oi Zuki', lead: 'R' },
+    { he: 'הִסְתּוֹבֵב יָמִינָה וַחֲסֹם לְמַטָּה', term: 'גֶּדַאן בָּרַאי', en: 'Gedan Barai', lead: 'R' },
+    { he: 'מַכַּת פַּטִּישׁ בָּאֶגְרוֹף', term: 'טֶטְסוּי אוּצִ\'י', en: 'Tettsui Uchi', lead: 'R' },
+    { he: 'צְעַד וְאֶגְרוֹף שְׂמֹאל', term: 'אוֹי זוּקִי', en: 'Oi Zuki', lead: 'L' },
+    { he: 'פְּנֵה שְׂמֹאלָה וַחֲסֹם לְמַטָּה', term: 'גֶּדַאן בָּרַאי', en: 'Gedan Barai', lead: 'L' },
+    { he: 'יָד פְּתוּחָה לַמֵּצַח, צְעַד וַחֲסֹם לְמַעְלָה', term: 'אָגֶה אוּקֶה', en: 'Age Uke', lead: 'R' },
+    { he: 'יָד פְּתוּחָה לַמֵּצַח, צְעַד וַחֲסֹם לְמַעְלָה', term: 'אָגֶה אוּקֶה', en: 'Age Uke', lead: 'L' },
+    { he: 'יָד פְּתוּחָה לַמֵּצַח, צְעַד וַחֲסֹם לְמַעְלָה', term: 'אָגֶה אוּקֶה', en: 'Age Uke', lead: 'R', kiai: true },
+    { he: 'סִבּוּב גָּדוֹל שְׂמֹאלָה וַחֲסֹם לְמַטָּה', term: 'גֶּדַאן בָּרַאי', en: 'Gedan Barai', lead: 'L' },
+    { he: 'צְעַד וְאֶגְרוֹף יָמִין', term: 'אוֹי זוּקִי', en: 'Oi Zuki', lead: 'R' },
+    { he: 'הִסְתּוֹבֵב יָמִינָה וַחֲסֹם לְמַטָּה', term: 'גֶּדַאן בָּרַאי', en: 'Gedan Barai', lead: 'R' },
+    { he: 'צְעַד וְאֶגְרוֹף שְׂמֹאל', term: 'אוֹי זוּקִי', en: 'Oi Zuki', lead: 'L' },
+    { he: 'פְּנֵה שְׂמֹאלָה וַחֲסֹם לְמַטָּה', term: 'גֶּדַאן בָּרַאי', en: 'Gedan Barai', lead: 'L' },
+    { he: 'צְעַד וְאֶגְרוֹף יָמִין', term: 'אוֹי זוּקִי', en: 'Oi Zuki', lead: 'R' },
+    { he: 'צְעַד וְאֶגְרוֹף שְׂמֹאל', term: 'אוֹי זוּקִי', en: 'Oi Zuki', lead: 'L' },
+    { he: 'צְעַד וְאֶגְרוֹף יָמִין', term: 'אוֹי זוּקִי', en: 'Oi Zuki', lead: 'R', kiai: true },
+    { he: 'סִבּוּב גָּדוֹל שְׂמֹאלָה, יָד פְּתוּחָה חוֹסֶמֶת', term: 'שׁוּטוֹ אוּקֶה', en: 'Shuto Uke', lead: 'L' },
+    { he: 'צְעַד בַּאֲלַכְסוֹן, יָד פְּתוּחָה חוֹסֶמֶת', term: 'שׁוּטוֹ אוּקֶה', en: 'Shuto Uke', lead: 'R' },
+    { he: 'הִסְתּוֹבֵב יָמִינָה, יָד פְּתוּחָה חוֹסֶמֶת', term: 'שׁוּטוֹ אוּקֶה', en: 'Shuto Uke', lead: 'R' },
+    { he: 'צְעַד בַּאֲלַכְסוֹן, יָד פְּתוּחָה חוֹסֶמֶת', term: 'שׁוּטוֹ אוּקֶה', en: 'Shuto Uke', lead: 'L' }
+  ];
+  var PARTS = [
+    { he: 'חֵלֶק 1', from: 1, to: 5 }, { he: 'חֵלֶק 2', from: 6, to: 9 }, { he: 'חֵלֶק 3', from: 10, to: 13 },
+    { he: 'חֵלֶק 4', from: 14, to: 17 }, { he: 'חֵלֶק 5', from: 18, to: 21 }
+  ];
+
+  function build() {
+    var tl = new M.Timeline(), sts = [], embusen = [];
+    var y0 = M.stance('hachiji', 0, null, { center: true, x: 0, z: 0 });
+    var cur = y0;
+    tl.start(P(y0, 'yoi', 'yoi'));
+    tl.step({ key: 'yoi', move: 0, he: 'עֲמֹד מוּכָן', term: 'יוֹאִי', en: 'Yoi', lead: 'L' });
+    tl.hold(0.8);
+
+    function mv(n) {
+      var d = MOVES[n], o = {}, k;
+      for (k in d) o[k] = d[k];
+      o.key = 'm' + n; o.move = n;
+      for (k = 0; k < PARTS.length; k++) if (n >= PARTS[k].from && n <= PARTS[k].to) o.part = k;
+      return o;
+    }
+    function focusArm(side) { return [{ j: 'fist' + side, side: side }]; }
+    function focusFoot(side) { return [{ j: 'ankle' + side, side: side, floor: true }]; }
+    function done(n, st) { sts[n] = st; embusen.push({ move: n, x: st.pelvis.x, z: st.pelvis.z, heading: st.heading, kiai: !!MOVES[n].kiai }); cur = st; }
+
+    /* A turn: the head leads, the moving foot passes the standing foot, then the technique snaps. */
+    function turn(n, next, moving, prep, end, o) {
+      var d = mv(n); d.focus = focusFoot(moving).concat(focusArm(d.lead));
+      tl.step(d);
+      var mid = M.passing(cur, next, moving, 0.5), stand = M.other(moving);
+      var hdg = Rig.mix(cur.heading, next.heading, 0.75);
+      /* the standing foot pivots on its ball, heel just off the floor; the
+         swinging foot points where the hips point */
+      mid.feet[stand].lift = 0.02;
+      mid.feet[moving].yaw = mid.pelvis.yaw;
+      mid.feet[moving].neutral = 0.6;              // a foot in the air relaxes with the leg
+      /* the head leads, the hips settle over the standing foot as it pivots */
+      var w = { head: [0, 0.5], pelvis: [0, 0.6], hips: [0, 0.85] };
+      w['foot' + stand] = [0, 0.9]; w['foot' + moving] = [0, 0.9];
+      tl.to(P(mid, prep[0], prep[1], { head: hdg }), (o && o.dur) || 0.5, { win: w });
+      tl.to(P(next, end[0], end[1]), 0.22, { ease: 'snap' });
+      tl.hold(0.45);
+      done(n, next);
+    }
+    /* A step forward (the back foot passes the front foot), technique as the foot lands. */
+    function step(n, next, moving, prep, end, hold) {
+      var d = mv(n); d.focus = focusFoot(moving).concat(focusArm(d.lead));
+      tl.step(d);
+      /* the back foot comes in under the hips before the hips travel */
+      var w = { pelvis: [0.15, 1], hips: [0.15, 1] }; w['foot' + moving] = [0, 0.8];
+      tl.to(P(M.passing(cur, next, moving, 0.5), prep[0], prep[1]), 0.34, { win: w });
+      /* the standing foot turns out early as it becomes the back foot */
+      w = {}; w.handL = [0.1, 1]; w.handR = [0.1, 1]; w['foot' + M.other(moving)] = [0, 0.5];
+      tl.to(P(next, end[0], end[1]), 0.24, { ease: 'snap', win: w });
+      tl.hold(hold || 0.42);
+      done(n, next);
+    }
+    /* Age uke with the open hand first (moves 7-9). */
+    function ageStep(n, next, moving, open) {
+      var d = mv(n), blk = M.other(open);
+      d.focus = focusArm(open).concat(focusArm(blk));
+      tl.step(d);
+      var hands = {}; hands[open] = 'ageOpen'; hands[blk] = 'hikite';
+      /* the other hand opens and rises in front of the forehead, on the spot */
+      tl.to(P(cur, hands.L, hands.R), 0.38);
+      /* the step, open hand still up */
+      tl.to(P(M.passing(cur, next, moving, 0.5), hands.L, hands.R), 0.34, { win: (function () { var w = { pelvis: [0.15, 1], hips: [0.15, 1] }; w['foot' + moving] = [0, 0.8]; return w; })() });
+      /* the block rises past the open hand, which closes and pulls back to the hip */
+      var fin = {}; fin[blk] = 'ageUke'; fin[open] = 'hikite';
+      var ws = {}; ws['foot' + M.other(moving)] = [0, 0.5];
+      tl.to(P(next, fin.L, fin.R), 0.26, { ease: 'snap', win: ws });
+      tl.hold(MOVES[n].kiai ? 0.85 : 0.42);
+      done(n, next);
+    }
+
+    var a, b, c;
+    /* 1: turn left; the right foot stays, the left steps out to the left */
+    a = zk(90, 'L', M.foot(y0, 'R'));
+    (function () {
+      var d = mv(1); d.focus = focusFoot('L').concat(focusArm('L'));
+      tl.step(d);
+      var prep = P(y0, 'gedanPrep', 'guide', { head: 90, hips: 18, chest: 25 });
+      prep.footL.lift = 0.015; prep.footL.yaw = 40; prep.pelvis.y = 0.52;
+      tl.to(prep, 0.45, { win: { head: [0, 0.5] } });
+      tl.to(P(a, 'gedan', 'hikite'), 0.25, { ease: 'snap' });
+      tl.hold(0.45);
+      done(1, a);
+    })();
+    /* 2 */ step(2, zk(90, 'R', M.foot(cur, 'L'), 'shomen'), 'R', ['reach', 'hikite'], ['hikite', 'punch']);
+    /* 3: turn 180 clockwise on the left foot */ turn(3, zk(-90, 'R', M.foot(cur, 'L')), 'R', ['guide', 'gedanPrep'], ['hikite', 'gedan']);
+    /* 4: hammer fist, right foot drawn back a little */
+    (function () {
+      var d = mv(4); d.focus = focusArm('R').concat(focusFoot('R'));
+      tl.step(d);
+      var s4 = shorten(cur, 'R', 0.07);
+      tl.to(P(s4, 'hikite', 'tettsuiPrep'), 0.3);
+      tl.to(P(s4, 'hikite', 'tettsui'), 0.2, { ease: 'snap' });
+      tl.hold(0.45);
+      done(4, s4);
+    })();
+    /* 5 */ step(5, zk(-90, 'L', M.foot(cur, 'R'), 'shomen'), 'L', ['hikite', 'reach'], ['punch', 'hikite']);
+    /* 6: turn left onto the centre line */ turn(6, zk(0, 'L', M.foot(cur, 'R')), 'L', ['gedanPrep', 'guide'], ['gedan', 'hikite']);
+    /* 7-9 */
+    ageStep(7, zk(0, 'R', M.foot(cur, 'L')), 'R', 'L');
+    ageStep(8, zk(0, 'L', M.foot(cur, 'R')), 'L', 'R');
+    ageStep(9, zk(0, 'R', M.foot(cur, 'L')), 'R', 'L');
+    /* 10: 270 turn over the left shoulder */ turn(10, zk(270, 'L', M.foot(cur, 'R')), 'L', ['gedanPrep', 'guide'], ['gedan', 'hikite'], { dur: 0.7 });
+    /* 11 */ step(11, zk(270, 'R', M.foot(cur, 'L'), 'shomen'), 'R', ['reach', 'hikite'], ['hikite', 'punch']);
+    /* 12 */ turn(12, zk(90, 'R', M.foot(cur, 'L')), 'R', ['guide', 'gedanPrep'], ['hikite', 'gedan']);
+    /* 13 */ step(13, zk(90, 'L', M.foot(cur, 'R'), 'shomen'), 'L', ['hikite', 'reach'], ['punch', 'hikite']);
+    /* 14: turn left back onto the centre line */ turn(14, zk(180, 'L', M.foot(cur, 'R')), 'L', ['gedanPrep', 'guide'], ['gedan', 'hikite']);
+    /* 15-17 */
+    step(15, zk(180, 'R', M.foot(cur, 'L'), 'shomen'), 'R', ['reach', 'hikite'], ['hikite', 'punch']);
+    step(16, zk(180, 'L', M.foot(cur, 'R'), 'shomen'), 'L', ['hikite', 'reach'], ['punch', 'hikite'], 0.3);
+    step(17, zk(180, 'R', M.foot(cur, 'L'), 'shomen'), 'R', ['reach', 'hikite'], ['hikite', 'punch'], 0.85);
+    /* 18: 270 turn over the left shoulder into kokutsu dachi; hands open */
+    turn(18, kk(450, 'L', M.foot(cur, 'R')), 'L', ['shutoPrep', 'shutoGuide'], ['shuto', 'shutoRear'], { dur: 0.75 });
+    /* 19: step 45 degrees to the right */ step(19, kk(405, 'R', M.foot(cur, 'L')), 'R', ['shutoGuide', 'shutoPrep'], ['shutoRear', 'shuto']);
+    /* 20: turn 135 clockwise on the left foot */ turn(20, kk(270, 'R', M.foot(cur, 'L')), 'R', ['shutoGuide', 'shutoPrep'], ['shutoRear', 'shuto'], { dur: 0.6 });
+    /* 21: step 45 degrees to the left */ step(21, kk(315, 'L', M.foot(cur, 'R')), 'L', ['shutoPrep', 'shutoGuide'], ['shuto', 'shutoRear'], 0.6);
+
+    /* yame: the left foot comes back beside the right, facing the front */
+    tl.step({ key: 'yame', move: 22, he: 'חֲזֹר לְיוֹאִי', term: 'יָאמֶה', en: 'Yame', lead: 'L', focus: focusFoot('L') });
+    var yEnd = M.stance('hachiji', 360, null, M.foot(cur, 'R'));
+    tl.to(P(yEnd, 'yoi', 'yoi'), 0.9, { win: { head: [0, 0.5] } });
+    tl.hold(0.6);
+
+    tl.finish();
+    tl.embusen = embusen;
+    tl.parts = PARTS.map(function (pt) {
+      var s0 = null, s1 = null;
+      tl.steps.forEach(function (st) {
+        if (st.move === pt.from) s0 = st;
+        if (st.move === pt.to) s1 = st;
+      });
+      return { he: pt.he, from: pt.from, to: pt.to, t0: s0.t0, t1: s1.t1 };
+    });
+    return tl;
+  }
+
+  MV.categories.push({ id: 'kata', he: 'קָאטָה', sub: 'הֵיאָן שׁוֹדָאן', en: 'Kata' });
+  MV.exercises.push({
+    id: 'kata-heian-shodan', cat: 'kata', num: '08', he: 'הֵיאָן שׁוֹדָאן', en: 'Heian Shodan', sub: '21 תְּנוּעוֹת',
+    modes: ['inplace'], sides: false, kata: true, travel: true, view: 'diagR', build: build
+  });
+})(window);

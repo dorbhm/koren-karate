@@ -1,0 +1,4 @@
+# development helpers and editor settings: not part of the site
+dev/
+.claude/
+__pycache__/

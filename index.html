@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOREN KARATE – הדוג'ו של קורן</title>
+<meta name="description" content="תרגול לחגורה צהובה בקראטה שוטוקאן: קיהון, עמידות, קאטה הייאן שודאן וסנבון קומיטה, עם דמות שמדגימה כל תנועה מכל זווית.">
+<meta name="theme-color" content="#14264F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="קורן קראטה">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="KOREN KARATE – הדוג'ו של קורן">
+<meta property="og:description" content="תרגול לחגורה צהובה: קיהון, עמידות, קאטה וקומיטה, עם דמות שמדגימה כל תנועה.">
+<meta property="og:image" content="https://dorbhm.github.io/koren-karate/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="KOREN KARATE is an interactive Hebrew karate practice app for a young child preparing for a Shotokan yellow belt test: basics (kihon) with blocks, punches and kicks, the three stances (walking forward and back, and sideways), the kata Heian Shodan with a floor-path map, and three-step sparring with attacker and defender. A natural illustrated child in a real white karate gi demonstrates each exercise, playing in a loop, with open and closed hands shown, play, pause, slow motion, a timeline, seven viewing angles, spoken Hebrew instructions, kiai, a my-turn mode and round close-ups of both hands. Softly shaded illustration, dark blue dojo, yellow accents, large buttons with vowel-pointed Hebrew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body>
+
+<!-- ───────── home ───────── -->
+<section id="home" class="screen">
+  <header class="home-head">
+    <div class="brand">
+      <span class="brand-en" lang="en" dir="ltr">KOREN KARATE</span>
+      <span class="brand-he">הַדּוֹג'וֹ שֶׁל קוֹרֶן 🥋</span>
+    </div>
+    <div class="stars" title="כּוֹכָבִים">⭐ <b id="homeStars">0</b></div>
+  </header>
+  <main class="home-grid" id="homeGrid"></main>
+</section>
+
+<!-- ───────── exercise ───────── -->
+<section id="ex" class="screen" hidden>
+  <header class="ex-head">
+    <a class="hbtn" id="btnHome" href="#" aria-label="בַּיִת">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>בַּיִת</span>
+    </a>
+    <div class="ex-title">
+      <span class="ex-num" id="exNum">01</span>
+      <div>
+        <h1 id="exHe"></h1>
+        <span class="lat" id="exEn" lang="ja-Latn" dir="ltr"></span>
+        <span class="ex-sub" id="exSub" hidden></span>
+      </div>
+    </div>
+    <div class="stars" title="כּוֹכָבִים" aria-label="כּוֹכָבִים"><span aria-hidden="true">⭐</span> <b id="exStars">0</b></div>
+  </header>
+
+  <div class="ex-body">
+    <div class="stage-col">
+      <div class="stage" id="stage">
+        <canvas id="cv" role="img" aria-label="הַדְּמוּת מַדְגִּימָה אֶת הַתַּרְגִּיל"></canvas>
+        <div class="caption" id="caption" aria-live="polite">
+          <span class="cap-n" id="capN">1</span>
+          <svg class="cap-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring" id="turnRing"/></svg>
+          <span class="cap-main">
+            <span class="cap-tx" id="capTx"></span>
+            <span class="cap-term"><span id="capTerm"></span> <span class="lat" id="capEn" lang="ja-Latn" dir="ltr"></span> <span class="kiai-tag" id="capKiai" hidden>קִיאַי!</span></span>
+            <span class="cap-turn">עַכְשָׁו תּוֹרְךָ!</span>
+          </span>
+          <span class="cap-hands" id="capHands" aria-label="מַצַּב הַיָּדַיִם"></span>
+        </div>
+        <div class="rep" id="rep" hidden></div>
+        <div class="kiai" id="kiai" hidden aria-hidden="true">קִיאַי!</div>
+        <div class="cheer" id="cheer" hidden>⭐ כָּל הַכָּבוֹד!</div>
+        <div class="toast" id="toast" hidden></div>
+      </div>
+
+      <div class="views-box">
+        <p class="views-title" id="viewsTitle"><span aria-hidden="true">👁️</span> מֵאֵיזֶה צַד לִרְאוֹת? <span class="views-hint">לְחַץ עַל תְּמוּנָה</span></p>
+        <div class="views" id="views" role="radiogroup" aria-labelledby="viewsTitle"></div>
+      </div>
+
+      <div class="timeline">
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" dir="rtl" aria-label="צִיר הַזְּמַן">
+        <div class="ticks" id="ticks"></div>
+      </div>
+
+      <div class="transport">
+        <button class="tbtn" id="btnPrev">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7z"/><rect x="17" y="5" width="2.6" height="14" rx="1"/></svg>
+          <span>הַקּוֹדֵם</span>
+        </button>
+        <button class="tbtn" id="btnStop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span>עֲצֹר</span>
+        </button>
+        <button class="tbtn play" id="btnPlay">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          <span id="playLbl">נַגֵּן</span>
+        </button>
+        <button class="tbtn" id="btnAgain">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+          <span>מֵהַהַתְחָלָה</span>
+        </button>
+        <button class="tbtn" id="btnNext">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5 8 12l10 7z"/><rect x="4.4" y="5" width="2.6" height="14" rx="1"/></svg>
+          <span>הַבָּא</span>
+        </button>
+        <span class="tsep" aria-hidden="true"></span>
+        <button class="tbtn emo" id="btnSlow" aria-pressed="false"><i aria-hidden="true">🐢</i><span>לְאַט</span></button>
+        <button class="tbtn emo" id="btnMirror"><i aria-hidden="true">🪞</i><span>צַד שֵׁנִי</span></button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <button class="turn-btn" id="btnTurn" aria-pressed="false"><i aria-hidden="true">🙋</i> עַכְשָׁו תּוֹרִי</button>
+
+      <section id="secRole" hidden>
+        <h3>מִי בַּתְּמוּנָה</h3>
+        <div class="seg" id="segRole"></div>
+      </section>
+      <section id="secSet" hidden>
+        <h3>הַתְקָפָה</h3>
+        <div class="seg" id="segSet"></div>
+      </section>
+      <section id="secPart" hidden>
+        <h3>חֲלָקִים</h3>
+        <div class="seg" id="segPart"></div>
+      </section>
+      <section id="secEmbusen" class="emb-sec" hidden>
+        <h3>הַמַּסְלוּל עַל הָרִצְפָּה <span class="emb-key">★ קִיאַי</span></h3>
+        <div class="embusen" id="embusen"></div>
+      </section>
+
+      <section>
+        <h3 id="stepsTitle">שְׁלָבִים</h3>
+        <ol class="steps" id="stepList"></ol>
+      </section>
+
+      <section id="secSide">
+        <h3>צַד</h3>
+        <div class="seg" id="segSide"></div>
+      </section>
+
+      <section>
+        <h3>כַּמָּה פְּעָמִים</h3>
+        <div class="seg" id="segReps">
+          <button data-v="0" class="wide"><span aria-hidden="true">🔁</span> בְּלִי סוֹף</button><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button>
+        </div>
+      </section>
+
+      <section id="secMode">
+        <h3>תִּרְגּוּל</h3>
+        <div class="seg" id="segMode"></div>
+      </section>
+
+      <section>
+        <h3>מְהִירוּת</h3>
+        <div class="seg" id="segSpeed" dir="ltr">
+          <button data-v="0.25">0.25x</button><button data-v="0.5">0.5x</button><button data-v="0.75">0.75x</button><button data-v="1">1x</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>תְּצוּגָה</h3>
+        <div class="tools">
+          <button class="tool" id="btnVoice" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>קוֹל</span>
+          </button>
+          <button class="tool" id="btnHands" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14.8 14.8 20.5 20.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+            <span>יָדַיִם מִקָּרוֹב</span>
+          </button>
+          <button class="tool" id="btnAids" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 16 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M11 5h8v8z"/></svg>
+            <span>חִצִּים וְעִקְּבוֹת</span>
+          </button>
+          <button class="tool" id="btnFull">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>מָסָךְ מָלֵא</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<script src="js/rig.js?v=5"></script>
+<script src="js/motion.js?v=5"></script>
+<script src="js/ex-kihon.js?v=5"></script>
+<script src="js/ex-stances.js?v=5"></script>
+<script src="js/ex-kata.js?v=5"></script>
+<script src="js/ex-kumite.js?v=5"></script>
+<script src="js/render2d.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+</body>
+</html>
