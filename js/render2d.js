@@ -550,19 +550,28 @@
     });
 
     /* legs: wide trousers to just above the ankle */
-    var thighD = {};
+    /* Legs. Thigh and shin are one piece of cloth under a single outline,
+       so the knee never shows a seam. A raised thigh (a kick) starts lower
+       down: its top is drawn under the jacket, which drapes over it. */
+    var thighD = {}, legD = {}, roots = {};
     ['L', 'R'].forEach(function (sd) {
-      var hp = P['hip' + sd], kn = P['knee' + sd], limb = 'leg' + sd;
+      var hp = P['hip' + sd], kn = P['knee' + sd], limb = 'leg' + sd, hip3 = J['hip' + sd], kn3 = J['knee' + sd];
+      var raised = kn3[1] > hip3[1] - 0.08;
+      var start = raised ? cam.pr(V.lerp(hip3, kn3, 0.4)) : hp;
       var hem3 = V.lerp(J['knee' + sd], J['ankle' + sd], 0.86), hem = cam.pr(hem3);
-      var dT = (hp.d + kn.d) / 2, dS = (kn.d + hem.d) / 2, dFt = cam.pr(sk.feet[sd].parts.mid).d - 0.004;
-      thighD[sd] = dT;
-      parts.push({ depth: dT, group: limb, limb: limb, shapes: [cap(hp, kn, 0.078, 0.068, gi(dT))] });
-      var shin = { depth: dS, group: limb, limb: limb, shapes: [cap(kn, hem, 0.068, 0.066, gi(dS))] };
-      shin.post = function () {
+      var dT = (start.d + kn.d) / 2, dS = (kn.d + hem.d) / 2, dFt = cam.pr(sk.feet[sd].parts.mid).d - 0.004;
+      var dL = (dT + dS) / 2;
+      thighD[sd] = dT; legD[sd] = dL;
+      /* the inner side of the thigh a third of the way down: where the crotch meets it */
+      var mid3 = [sk.pelvis[0], hip3[1], sk.pelvis[2]], med = V.norm(V.sub(mid3, hip3));
+      roots[sd] = { raised: raised, a: hp, b: cam.pr(V.lerp(hip3, kn3, 0.47)), drape: cam.pr(V.lerp(hip3, kn3, 0.24)),
+                    inner: cam.pr(V.add(V.lerp(hip3, kn3, 0.36), V.mul(med, 0.05))) };
+      var leg = { depth: dL, group: limb, limb: limb, shapes: [cap(start, kn, 0.078, 0.068, gi(dT)), cap(kn, hem, 0.068, 0.066, gi(dS))] };
+      leg.post = function () {
         bendFolds(J['hip' + sd], J['knee' + sd], hem3, 0.068 * s, 0.85);
         hemLine(J['knee' + sd], hem3, 0.066);
       };
-      parts.push(shin);
+      parts.push(leg);
       parts.push({ depth: dFt, limb: limb, foot: true, custom: function () { drawFoot(ctx, cam, sk, sd, dFt > dS ? 0.86 : 0.78, opt, ow, halo); } });
     });
 
@@ -642,12 +651,40 @@
 
     /* The jacket below the belt hangs over the tops of the thighs. */
     var skirtD = torsoD + 0.09;
+    ['L', 'R'].forEach(function (sd) { if (!roots[sd].raised) skirtD = Math.max(skirtD, legD[sd] + 0.004); });
+    /* The trousers' seat, behind both legs: from the hips down to the crotch,
+       which hangs between the thighs as one soft curve. */
+    var pf = Rig.fwd(sk.pelvisYaw);
+    parts.push({ depth: Math.min(legD.L, legD.R) - 0.002, custom: function () {
+      var pal = gi(torsoD), pts = [], q, i3;
+      function ring(c, r, n) { for (var k = 0; k < n; k++) { var an = k / n * TAU; pts.push({ x: c.x + Math.cos(an) * r, y: c.y + Math.sin(an) * r }); } }
+      for (q = 0; q < 16; q++) pts.push(cam.pr(ringPt(R[1], q * 22.5, 0.004)));
+      var cr = cam.pr([sk.pelvis[0], sk.pelvis[1] - 0.125, sk.pelvis[2]]);
+      ring(cr, 0.04 * s, 10);
+      ['L', 'R'].forEach(function (sd) { if (!roots[sd].raised) ring(roots[sd].inner, 0.035 * s, 8); });
+      /* no outline, and in shadow: the cloth deep between the legs */
+      var seat = convexHull(pts), deep = { hi: pal.mid, mid: pal.lo, lo: pal.core, core: mixC(pal.core, [150, 160, 185], 0.4) };
+      polyPath(ctx, seat); ctx.fillStyle = polyGrad(ctx, seat, deep, [LUX, LUY * 0.35]); ctx.fill();
+      /* seen from behind: the seam down the seat */
+      if (V.dot(pf, cam.tc) < -0.2) seam(cam.pr(ringPt(R[1], 180)), cr, 0.5);
+    } });
+    /* the top of a raised thigh, tucked under the jacket */
     ['L', 'R'].forEach(function (sd) {
-      if (J['knee' + sd][1] < J['hip' + sd][1] - 0.08) skirtD = Math.max(skirtD, thighD[sd] + 0.004);
+      if (!roots[sd].raised) return;
+      parts.push({ depth: skirtD - 0.0005, group: 'root' + sd, shapes: [{ a: roots[sd].a, b: roots[sd].b, ra: 0.078 * s, rb: 0.076 * s, pal: gi(torsoD), line: STY.gi.line }] });
     });
+
     parts.push({ depth: skirtD, custom: function () {
       var w = R[2];
-      polyShade(hullOf([R[0], R[1], R[2]]), gi(torsoD));
+      /* the jacket falls over the tops of the thighs, so a raised knee lifts it */
+      var jp = [], q2, i4;
+      [R[0], R[1], R[2]].forEach(function (r) { for (q2 = 0; q2 < 16; q2++) jp.push(cam.pr(ringPt(r, q2 * 22.5))); });
+      ['L', 'R'].forEach(function (sd) {
+        [[roots[sd].drape, 0.064], [roots[sd].a, 0.082]].forEach(function (cq) {
+          for (i4 = 0; i4 < 10; i4++) { var an = i4 / 10 * TAU; jp.push({ x: cq[0].x + Math.cos(an) * cq[1] * s, y: cq[0].y + Math.sin(an) * cq[1] * s }); }
+        });
+      });
+      polyShade(convexHull(jp), gi(torsoD));
       if (chestFacing > -0.1) seam(surf(w, -40), surf(R[0], -32));      // the front edge of the jacket
       /* side vents at the hem, and folds where the cloth gathers under the belt */
       [90, -90].forEach(function (a) {

@@ -21,6 +21,10 @@
    - Open in Heian Shodan only: before each age uke (moves 7-9) the other
      hand opens in front of the forehead, palm out, and closes as it pulls
      back to the hip.
+   - Open in the bow (rei) that starts and ends the kata and the kumite:
+     heels together, open hands resting on the sides of the thighs. At yoi
+     the open hands cross in front of the belly and close into fists as
+     they part to the yoi position.
 
    Axes and yaw: as in rig.js (+x the child's left, +z forward at the
    start, yaw positive turns left). */
@@ -47,14 +51,27 @@
     jiyu:     { len: 0.40, wid: 0.13, backTurn: 50, z: 0.47, y: 0.5, hip: 40, chest: 45 },
     kiba:     { wid: 0.48, y: 0.43 },
     hachiji:  { wid: 2 * HW, turn: 12, y: Y_STAND },
+    musubi:   { wid: 0.07, turn: 30, y: Y_STAND },     // heels together, toes out (for the bow)
     together: { wid: 0.13, turn: 0, y: 0.5 }
   };
 
   /* ---------- timeline ---------- */
 
+  /* How a move speeds up and slows down.
+     - smooth: the minimum-jerk curve, the way people move a hand or a foot
+       from one place to another: no sudden start, no sudden stop.
+     - snap (a technique): picks up speed, is fastest near the end, and
+       stops sharply but smoothly (kime).
+     A move that runs straight on into the next one (fin / fout: flowing in
+     or out) keeps its speed at the join instead of stopping there, so a
+     step flows through the passing pose into the technique as a person
+     moves, rather than in robot-like stops. */
+  function mj(u) { return u * u * u * (10 + u * (-15 + 6 * u)); }
+  function herm(u, m0, m1) { var u2 = u * u, u3 = u2 * u; return (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) + (u3 - u2) * m1; }
+  var FLOW = 1.15;                     // speed carried through a join (1 = the segment's average speed)
   var EASE = {
-    smooth: function (u) { return u * u * (3 - 2 * u); },
-    snap: function (u) { return Math.pow(u, 1.9); },   // accelerates, then stops dead (kime)
+    smooth: function (u, fin, fout) { return fin || fout ? herm(u, fin ? FLOW : 0, fout ? FLOW : 0) : mj(u); },
+    snap: function (u, fin) { var k = mj(Math.pow(u, 1.6)); return fin ? 0.7 * k + 0.3 * herm(u, 1, 0) : k; },
     lin: function (u) { return u; }
   };
 
@@ -79,7 +96,19 @@
     this.segs.push({ t0: this.t, t1: this.t + dur, a: this.last, b: this.last, ease: 'hold', win: null });
     this.t += dur; this.cur.t1 = this.t;
   };
-  Timeline.prototype.finish = function () { this.dur = this.t; return this; };
+  Timeline.prototype.finish = function () {
+    this.dur = this.t;
+    /* which moves flow into the next one: a smooth move followed straight
+       away by another move (no hold between); a technique (snap) always
+       ends in a stop */
+    var segs = this.segs, i, s, n;
+    for (i = 0; i < segs.length; i++) {
+      s = segs[i]; n = segs[i + 1];
+      s.fout = !!(n && n.ease !== 'hold' && (s.ease === 'smooth' || s.ease === 'lin'));
+      s.fin = i > 0 && !!segs[i - 1].fout;
+    }
+    return this;
+  };
   Timeline.prototype.poseAt = function (t) {
     var segs = this.segs, n = segs.length, i, seg;
     if (!n) return this.last;
@@ -91,7 +120,9 @@
     var u = (t - seg.t0) / (seg.t1 - seg.t0), ease = EASE[seg.ease];
     return Rig.lerpPose(seg.a, seg.b, function (ch) {
       var w = seg.win && seg.win[ch];
-      return ease(w ? Rig.clamp((u - w[0]) / (w[1] - w[0]), 0, 1) : u);
+      if (!w) return ease(u, seg.fin, seg.fout);
+      /* a body part with its own time window flows only through the ends it shares with the move */
+      return ease(Rig.clamp((u - w[0]) / (w[1] - w[0]), 0, 1), seg.fin && w[0] <= 0.001, seg.fout && w[1] >= 0.999);
     });
   };
   /* The step that time t belongs to. The instant a step starts still counts
@@ -157,7 +188,13 @@
     guardRear:  function (s) { return { p: [0.0, -0.14, 0.14], pole: [0.4 * s, -1, -0.4], roll: 95, grip: 1 }; },
     /* side kick from kiba dachi: the kicking side's arm guards towards the kick */
     sideGuard:  function (s) { return { p: [0.27 * s, -0.05, 0.1], pole: [0.5 * s, -1, 0.3], roll: 95, grip: 1 }; },
-    sideGuard2: function (s) { return { p: [0.03 * s, -0.15, 0.13], pole: [0.5 * s, -1, -0.4], roll: 95, grip: 1 }; }
+    sideGuard2: function (s) { return { p: [0.03 * s, -0.15, 0.13], pole: [0.5 * s, -1, -0.4], roll: 95, grip: 1 }; },
+    /* the bow: open hands resting on the sides of the thighs, palms in */
+    side:       function (s) { return { p: [0.164 * s, -0.39, 0.016], pole: [0.25 * s, -0.2, -1], palm: [-s, 0, 0], grip: 0 }; },
+    /* from yoi to the bow: the fists open and swing out round the thighs */
+    sideOut:    function (s) { return { p: [0.175 * s, -0.36, 0.075], pole: [0.4 * s, -0.4, -1], palm: [-s, 0, 0.3], grip: 0 }; },
+    /* on the way to yoi: open hands crossed in front of the belly, left over right */
+    cross:      function (s) { return { p: [-0.02 * s, s > 0 ? -0.33 : -0.345, s > 0 ? 0.16 : 0.135], pole: [0.6 * s, -1, -0.2], palm: [0, 0, -1], grip: 0 }; }
   };
   function arm(kind, s, rel) { return ARMS[kind](s, rel || 0); }
 
@@ -219,6 +256,23 @@
   }
   function copyFoot(f) { return { x: f.x, z: f.z, yaw: f.yaw, lift: f.lift || 0, pitch: f.pitch || 0, toes: f.toes || 0, roll: f.roll || 0, neutral: f.neutral || 0 }; }
 
+  /* The bow (rei) from a stance: the upper body leans forward, the eyes
+     drop a little, the open hands stay beside the thighs. */
+  function bow(st) {
+    var p = pose(st, 'side', 'side'), f = Rig.fwd(st.heading), d = 0.12;
+    p.chest.lean = [f[0] * d, f[2] * d];
+    p.head.pitch = -18;
+    ['L', 'R'].forEach(function (k) { var h = p['hand' + k]; h.p = [h.p[0], h.p[1], h.p[2] - d]; });
+    return p;
+  }
+  /* Half way from heels-together to yoi: the left foot is already out. */
+  function halfOpen(mu, y) {
+    var st = JSON.parse(JSON.stringify(mu));
+    st.feet.L = JSON.parse(JSON.stringify(y.feet.L));
+    st.pelvis.x = (st.feet.L.x + st.feet.R.x) / 2; st.pelvis.z = (st.feet.L.z + st.feet.R.z) / 2;
+    return st;
+  }
+
   /* The moving foot passing beside the standing foot during a step (the
      crescent step): hips a little higher, between the two stances. */
   function passing(from, to, moving, k) {
@@ -244,7 +298,7 @@
   global.KKMotion = {
     D: D, HW: HW, ST: ST, Y_STAND: Y_STAND, Y_STEP: Y_STEP, SIDE: SIDE,
     Timeline: Timeline, EASE: EASE, ARMS: ARMS, arm: arm, H: H,
-    stance: stance, foot: foot, pose: pose, passing: passing, other: other, sgnOf: sgnOf
+    stance: stance, foot: foot, pose: pose, passing: passing, other: other, sgnOf: sgnOf, bow: bow, halfOpen: halfOpen
   };
   /* The exercise list the app reads; ex-*.js files add to it. */
   global.KKMoves = { D: D, HW: HW, other: other, SIDE: SIDE, exercises: [], categories: [] };

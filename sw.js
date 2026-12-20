@@ -5,8 +5,8 @@
      at once), otherwise the saved copy.
    - Scripts, styles, icons and the font: the files carry a version number
      in their address, so a saved copy is always the right one. */
-var CACHE = 'koren-karate-v5';
-var V = '?v=5';
+var CACHE = 'koren-karate-v6';
+var V = '?v=6';
 var CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css' + V,

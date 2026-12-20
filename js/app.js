@@ -87,15 +87,14 @@
     function w(sd) { return html ? '<b class="c' + sd + '">' + sideName(sd) + '</b>' : sideName(sd); }
     return text.replace(/\{A\}/g, w(A)).replace(/\{B\}/g, w(B));
   }
-  function stepText(i, html) {
-    var st = TL.steps[i], t = fill(st.he, st, html);
-    return t;
-  }
-  /* For kumite with both figures: the partner's line for the same step. */
+  /* What the screen and the voice say for a step: only the technique's
+     name (gedan barai, yoi ...), no sentences. */
+  function label(st) { return st ? (st.term || st.en || fill(st.he, st, false)) : ''; }
+  function stepText(i) { return label(TL.steps[i]); }
+  /* For kumite with both figures: the partner's technique at the same step. */
   function partnerText(i) {
     if (!PT || S.role !== 'both') return '';
-    var st = PT.steps[i];
-    return st ? fill(st.he, st, false) : '';
+    return label(PT.steps[i]);
   }
   function stepNumber(i) {
     var st = TL.steps[i];
@@ -160,11 +159,11 @@
     for (var i = i0; i <= i1; i++) (function (i) {
       var st = TL.steps[i], li = el('li'), b = el('button');
       var extra = st.kiai ? ' <span class="kiai-tag">קִיאַי!</span>' : '';
-      b.innerHTML = '<span class="n">' + stepNumber(i) + '</span><span>' + stepText(i, true) + extra + '</span>';
+      b.innerHTML = '<span class="n">' + stepNumber(i) + '</span><span>' + stepText(i) + extra + '</span>';
       b.addEventListener('click', function () { jumpTo(i); });
       li.appendChild(b); list.appendChild(li);
       var t = el('button', 'tick' + (st.kiai ? ' tk-kiai' : ''), stepNumber(i));
-      t.setAttribute('aria-label', stepText(i, false));
+      t.setAttribute('aria-label', stepNumber(i) + ': ' + stepText(i));
       var u = (Math.min(st.at, S.range[1]) - S.range[0]) / (S.range[1] - S.range[0]);
       t.style.insetInlineStart = 'calc(' + u.toFixed(4) + ' * (100% - 30px) + 4px)';
       t.addEventListener('click', function () { jumpTo(i); });
@@ -177,12 +176,13 @@
     S.step = i;
     var st = TL.steps[i];
     $('capN').textContent = stepNumber(i);
-    $('capTx').innerHTML = stepText(i, true);
+    $('capTx').textContent = stepText(i);
     var pt = partnerText(i);
-    $('capTerm').textContent = pt ? '⚔️ ' + pt : st.term;
-    $('capEn').textContent = pt ? '' : st.en;
+    $('capTerm').textContent = pt ? '⚔️ ' + pt : '';
+    $('capEn').textContent = '';
+    $('capTerm').parentNode.hidden = !pt && !st.kiai;
     $('capKiai').hidden = !st.kiai;
-    cv.setAttribute('aria-label', 'הַדְּמוּת מַדְגִּימָה: ' + stepText(i, false) + (st.en ? ' (' + st.en + ')' : ''));
+    cv.setAttribute('aria-label', 'הַדְּמוּת מַדְגִּימָה: ' + stepText(i) + (st.en ? ' (' + st.en + ')' : '') + (pt ? ', ' + pt : ''));
     var lis = $('stepList').children, tk = $('ticks').children, i0 = firstStep(), k;
     for (k = 0; k < lis.length; k++) { lis[k].className = k + i0 === i ? 'on' : ''; tk[k].className = 'tick' + (TL.steps[k + i0].kiai ? ' tk-kiai' : '') + (k + i0 === i ? ' on' : ''); }
     var li = lis[i - i0], box = $('stepList');
@@ -237,7 +237,7 @@
     stopTurn(); $('cheer').hidden = true; S.played = 0;
     var i = TL.stepAt(S.t), st = TL.steps[i];
     if (S.t >= st.at - 0.005 || st.tPose <= st.t0 + 0.011) { if (i >= lastStep()) return; i++; st = TL.steps[i]; }
-    Voice.say(stepText(i, false));
+    Voice.say(stepText(i));
     playStep(st);
   }
   function prevStep() { jumpTo(Math.max(firstStep(), TL.stepAt(S.t) - 1)); }
@@ -245,7 +245,7 @@
     stopTurn(); $('cheer').hidden = true;
     setPlaying(false); S.stopAt = null; S.onStop = null; S.played = 0;
     S.t = i === firstStep() ? S.range[0] : TL.steps[i].at;
-    Voice.say(stepText(i, false));
+    Voice.say(stepText(i));
     dirty = true;
   }
 
@@ -288,7 +288,7 @@
   function turnStep() {
     var tn = S.turn, st = TL.steps[tn.i];
     S.t = tn.i === firstStep() ? S.range[0] : st.t0 + 0.002; setPlaying(false); dirty = true;
-    Voice.say(stepText(tn.i, false), function () {
+    Voice.say(stepText(tn.i), function () {
       if (S.turn !== tn) return;
       if (st.tPose > st.t0 + 0.01) playStep(st, function () { turnWait(tn, st); });
       else turnWait(tn, st);
@@ -393,7 +393,7 @@
       } else if (S.stopAt === null && !S.turn && S.speed <= 0.5) {
         /* slow enough to read each step aloud */
         var now2 = TL.stepAt(S.t);
-        if (now2 !== before && !(now2 === firstStep() && S.reps > 1)) Voice.say(stepText(now2, false));
+        if (now2 !== before && !(now2 === firstStep() && S.reps > 1)) Voice.say(stepText(now2));
       }
       dirty = true;
     }
@@ -637,10 +637,29 @@
       else if (e.key === 'ArrowLeft') nextStep();
       else if (e.key === 'ArrowRight') prevStep();
       else if (e.key === 'Home') stopAll();
+      else if (e.key === 'PageDown') { e.preventDefault(); goEx(1); }
+      else if (e.key === 'PageUp') { e.preventDefault(); goEx(-1); }
+      else if (e.key === 'Escape') location.hash = '#';
     });
 
     if (window.ResizeObserver) new ResizeObserver(resize).observe($('stage'));
     window.addEventListener('resize', function () { resize(); if (!$('home').hidden) drawHomeArt(); });
+  }
+
+  /* ---------- moving between exercises ---------- */
+  function setNav(ex) {
+    var list = Moves.exercises, i = list.indexOf(ex);
+    [['navPrev', 'navPrevNum', list[i - 1], 'תַּרְגִּיל קוֹדֵם'], ['navNext', 'navNextNum', list[i + 1], 'תַּרְגִּיל הַבָּא']].forEach(function (q) {
+      var a = $(q[0]), x = q[2];
+      a.classList.toggle('off', !x);
+      if (x) { a.href = '#' + x.id; a.removeAttribute('aria-disabled'); a.setAttribute('aria-label', q[3] + ': ' + x.num + ', ' + x.he); $(q[1]).textContent = x.num; }
+      else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.setAttribute('aria-label', q[3] + ': אֵין'); $(q[1]).textContent = ''; }
+    });
+    $('navMenu').setAttribute('aria-label', 'כָּל הַתַּרְגִּילִים');
+  }
+  function goEx(d) {
+    var list = Moves.exercises, x = list[list.indexOf(S.ex) + d];
+    if (x) location.hash = '#' + x.id;
   }
 
   /* ---------- screens ---------- */
@@ -656,6 +675,7 @@
         S.view = ex.view || 'diagR';
       }
       $('exNum').textContent = ex.num; $('exHe').textContent = ex.he; $('exEn').textContent = ex.en;
+      setNav(ex);
       var v = viewOf(S.view); cam.yaw = v.yaw; cam.pitch = v.pitch;
       setupOptions();
       resize(); rebuild(); syncAll();

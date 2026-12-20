@@ -74,6 +74,22 @@ h1, h2, h3, p, ol { margin: 0; padding: 0; }
 .ex-title h1 { font-size: clamp(17px, 2.2vw, 24px); font-weight: 800; line-height: 1.45; }
 .ex-title .ex-sub { display: block; color: var(--mute); }
 .ex-head .stars { background: var(--paper); }
+
+/* previous exercise / all exercises / next exercise */
+.ex-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; padding: 10px 14px 0; }
+.nbtn {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 14px; border-radius: 16px;
+  background: #fff; border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-weight: 800; font-size: 17px; line-height: 1.3;
+  transition: transform .08s, box-shadow .08s;
+}
+.nbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+#navNext { justify-content: flex-end; }
+.nb-menu { background: var(--yellow); border-color: var(--ink); justify-content: center; }
+.nb-arrow { font-size: 22px; line-height: 1; }
+.nb-num { background: var(--ink); color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 14px; white-space: nowrap; }
+.nb-num:empty { display: none; }
+.nb-short { display: none; }
+.nbtn.off { opacity: .3; box-shadow: none; pointer-events: none; }
 .hbtn {
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   min-width: 58px; height: 56px; padding: 2px 8px; border-radius: 14px; background: var(--paper);
@@ -240,7 +256,8 @@ h1, h2, h3, p, ol { margin: 0; padding: 0; }
   .cat-big { grid-row: auto; }
   .hbtn span { display: none; }
   .hbtn { min-width: 48px; height: 48px; }
-  .ex-head { gap: 8px; padding: 6px 8px; }
+  .ex-head { gap: 8px; padding: 6px 10px; }
+  .ex-nav { padding: 8px 10px 0; gap: 6px; }
   .ex-title .lat { display: none; }
 }
 @media (max-width: 520px) {
@@ -252,6 +269,9 @@ h1, h2, h3, p, ol { margin: 0; padding: 0; }
   #btnStop { order: 4; } #btnAgain { order: 5; } #btnSlow { order: 6; } #btnMirror { order: 7; }
   .tsep { display: none; }
   .ex-title h1 { font-size: 16px; line-height: 1.4; }
+  .nbtn { padding: 6px 10px; font-size: 16px; gap: 6px; }
+  .nb-long { display: none; }
+  .nb-short { display: inline; }
   .ex-body { padding: 10px 10px; gap: 12px; }
   .stage { height: clamp(320px, 60dvh, 560px); border-radius: 20px; }
   .tool { font-size: 15px; }

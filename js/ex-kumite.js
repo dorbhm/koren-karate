@@ -15,7 +15,9 @@
    distance keeps every attack about a fist short of the partner.
 
    Koren is the defender; the attacker is a training partner (lighter
-   hair, a red tag). */
+   hair, a red tag). Both start and end with the bow (rei): heels
+   together, open hands on the thighs; at yoi the open hands cross and
+   close into fists. */
 (function (global) {
   'use strict';
 
@@ -50,9 +52,21 @@
     /* the defender (Koren) faces +z from the origin; the attacker faces him */
     var dY = M.stance('hachiji', 0, null, { center: true, x: 0, z: 0 });
     var aY = M.stance('hachiji', 180, null, { center: true, x: 0, z: GAP });
-    duo.start(P(aY, 'yoi', 'yoi'), P(dY, 'yoi', 'yoi'));
+    var dM = M.stance('musubi', 0, null, { center: true, x: 0, z: 0 });
+    var aM = M.stance('musubi', 180, null, { center: true, x: 0, z: GAP });
+    /* the bow to each other, then yoi */
+    duo.start(P(aM, 'side', 'side'), P(dM, 'side', 'side'));
+    var rei = { key: 'rei', he: 'קִידָה', term: 'רֵי', en: 'Rei', lead: 'L' };
+    duo.step(rei, rei);
+    duo.hold(0.4);
+    duo.to(M.bow(aM), M.bow(dM), 0.7);
+    duo.hold(0.35);
+    duo.to(P(aM, 'side', 'side'), P(dM, 'side', 'side'), 0.6);
+    duo.hold(0.25);
     duo.step({ key: 'yoi', he: 'עֲמֹד מוּכָן', term: 'יוֹאִי', en: 'Yoi', lead: 'L' },
              { key: 'yoi', he: 'עֲמֹד מוּכָן', term: 'יוֹאִי', en: 'Yoi', lead: 'L' });
+    duo.to(P(M.halfOpen(aM, aY), 'cross', 'cross'), P(M.halfOpen(dM, dY), 'cross', 'cross'), 0.55, { win: { footL: [0, 0.8] } }, { win: { footL: [0, 0.8] } });
+    duo.to(P(aY, 'yoi', 'yoi'), P(dY, 'yoi', 'yoi'), 0.5, { win: { footR: [0, 0.8] } }, { win: { footR: [0, 0.8] } });
     duo.hold(0.8);
 
     /* the attacker steps back with the right foot: left zenkutsu, gedan barai */
@@ -135,6 +149,19 @@
     var dEndY = M.stance('hachiji', 0, null, M.foot(dSt, other(dSt.front)));
     duo.to(P(aEndY, 'yoi', 'yoi'), P(dEndY, 'yoi', 'yoi'), 0.8);
     duo.hold(0.6);
+    /* heels together, open hands, and the bow */
+    var rei2 = { key: 'rei2', he: 'קִידָה', term: 'רֵי', en: 'Rei', lead: 'L' };
+    duo.step(rei2, rei2);
+    var aEndM = M.stance('musubi', 180, null, { center: true, x: aEndY.pelvis.x, z: aEndY.pelvis.z });
+    var dEndM = M.stance('musubi', 0, null, { center: true, x: dEndY.pelvis.x, z: dEndY.pelvis.z });
+    var w1 = { win: { footL: [0, 0.8] } }, w2 = { win: { footR: [0, 0.8] } };
+    duo.to(P(aEndM, 'sideOut', 'sideOut'), P(dEndM, 'sideOut', 'sideOut'), 0.4, w1, w1);
+    duo.to(P(aEndM, 'side', 'side'), P(dEndM, 'side', 'side'), 0.35, w2, w2);
+    duo.hold(0.25);
+    duo.to(M.bow(aEndM), M.bow(dEndM), 0.7);
+    duo.hold(0.35);
+    duo.to(P(aEndM, 'side', 'side'), P(dEndM, 'side', 'side'), 0.6);
+    duo.hold(0.5);
 
     duo.a.finish(); duo.d.finish();
     /* the defender's timeline leads; the attacker rides along */

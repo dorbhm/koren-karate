@@ -32,7 +32,9 @@
    turn left onto the centre line, as both guides describe them.
 
    Hands: fists everywhere except the open hand before each age uke
-   (moves 7-9) and both hands in the shuto uke (moves 18-21).
+   (moves 7-9), both hands in the shuto uke (moves 18-21), and the bow
+   (rei) before and after the kata, from yoi's heels-together start, with
+   open hands on the thighs; at yoi the open hands cross and close.
    Hips: half-turned (hanmi) for blocks and the hammer fist, square
    (shomen) for punches (shotokankarateonline). */
 (function (global) {
@@ -85,9 +87,22 @@
   function build() {
     var tl = new M.Timeline(), sts = [], embusen = [];
     var y0 = M.stance('hachiji', 0, null, { center: true, x: 0, z: 0 });
+    var mu = M.stance('musubi', 0, null, { center: true, x: 0, z: 0 });
     var cur = y0;
-    tl.start(P(y0, 'yoi', 'yoi'));
-    tl.step({ key: 'yoi', move: 0, he: 'עֲמֹד מוּכָן', term: 'יוֹאִי', en: 'Yoi', lead: 'L' });
+    /* the bow, heels together, open hands on the thighs */
+    tl.start(P(mu, 'side', 'side'));
+    tl.step({ key: 'rei', move: 0, he: 'קִידָה', term: 'רֵי', en: 'Rei', lead: 'L',
+              focus: [{ j: 'fistL', side: 'L', mark: true }, { j: 'fistR', side: 'R', mark: true }] });
+    tl.hold(0.4);
+    tl.to(M.bow(mu), 0.7);
+    tl.hold(0.35);
+    tl.to(P(mu, 'side', 'side'), 0.6);
+    tl.hold(0.25);
+    /* yoi: the feet step out, left then right; the open hands cross, then close into fists */
+    tl.step({ key: 'yoi', move: 0, he: 'עֲמֹד מוּכָן', term: 'יוֹאִי', en: 'Yoi', lead: 'L',
+              focus: [{ j: 'fistL', side: 'L' }, { j: 'fistR', side: 'R' }] });
+    tl.to(P(M.halfOpen(mu, y0), 'cross', 'cross'), 0.55, { win: { footL: [0, 0.8] } });
+    tl.to(P(y0, 'yoi', 'yoi'), 0.5, { win: { footR: [0, 0.8] } });
     tl.hold(0.8);
 
     function mv(n) {
@@ -202,6 +217,17 @@
     var yEnd = M.stance('hachiji', 360, null, M.foot(cur, 'R'));
     tl.to(P(yEnd, 'yoi', 'yoi'), 0.9, { win: { head: [0, 0.5] } });
     tl.hold(0.6);
+    /* heels together, open hands, the bow */
+    tl.step({ key: 'rei2', move: 23, he: 'קִידָה', term: 'רֵי', en: 'Rei', lead: 'L',
+              focus: [{ j: 'fistL', side: 'L', mark: true }, { j: 'fistR', side: 'R', mark: true }] });
+    var muEnd = M.stance('musubi', 360, null, { center: true, x: yEnd.pelvis.x, z: yEnd.pelvis.z });
+    tl.to(P(muEnd, 'sideOut', 'sideOut'), 0.4, { win: { footL: [0, 0.8] } });
+    tl.to(P(muEnd, 'side', 'side'), 0.35, { win: { footR: [0, 0.8] } });
+    tl.hold(0.25);
+    tl.to(M.bow(muEnd), 0.7);
+    tl.hold(0.35);
+    tl.to(P(muEnd, 'side', 'side'), 0.6);
+    tl.hold(0.5);
 
     tl.finish();
     tl.embusen = embusen;
