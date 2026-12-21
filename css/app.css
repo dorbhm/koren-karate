@@ -86,7 +86,7 @@ h1, h2, h3, p, ol { margin: 0; padding: 0; }
 #navNext { justify-content: flex-end; }
 .nb-menu { background: var(--yellow); border-color: var(--ink); justify-content: center; }
 .nb-arrow { font-size: 22px; line-height: 1; }
-.nb-num { background: var(--ink); color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 14px; white-space: nowrap; }
+.nb-num { background: var(--ink); color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 14px; white-space: nowrap; unicode-bidi: isolate; }
 .nb-num:empty { display: none; }
 .nb-short { display: none; }
 .nbtn.off { opacity: .3; box-shadow: none; pointer-events: none; }
