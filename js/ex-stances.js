@@ -24,8 +24,10 @@
    Two ways to practise each stance:
    - walking (the default): zenkutsu and kokutsu two steps forward and two
      steps back, the back foot passing close beside the front foot;
-     kiba dachi two steps to the side and two back, the trailing foot first
-     closing in beside the leading foot, then the leading foot stepping out.
+     kiba dachi two steps to the side and two back with the crossing step
+     (kosa ashi): the trailing foot crosses in front of the leading foot,
+     then the leading foot steps out from behind, hips low and level (the
+     coach said the earlier close-together step was wrong).
    - in place: step in, hold, and look at one thing at a time. */
 (function (global) {
   'use strict';
@@ -84,26 +86,50 @@
       tl.hold(0.5);
       var w;
       if (type === 'kiba') {
-        var KW = M.ST.kiba.wid, cx = cur.pelvis.x;
-        var kibaAt = function (x) { return hk(M.stance('kiba', 0, null, { center: true, x: x, z: 0 })); };
+        /* The crossing step (kosa ashi): the trailing foot crosses IN FRONT
+           of the leading foot and lands beside it, legs crossed; then the
+           leading foot comes out from behind and steps out into kiba dachi
+           again. The hips stay low and level the whole way and the eyes
+           look where the body is going. */
+        var KW = M.ST.kiba.wid, KY = M.ST.kiba.y, ZX = 0.035, cx = cur.pelvis.x;
+        var feet = { L: { x: cx + KW / 2, z: 0 }, R: { x: cx - KW / 2, z: 0 } };
+        var F = function (x, z, o) {
+          var f = { x: x, z: z, yaw: 0, lift: 0, pitch: 0, toes: 0, roll: 0, neutral: 0 };
+          for (var q in o || {}) f[q] = o[q];
+          return f;
+        };
+        var at = function (fl, fr, o) {
+          var g = hk(M.stance('kiba', 0, null, { center: true, x: (fl.x + fr.x) / 2, z: 0 }));
+          g.footL = fl; g.footR = fr;
+          g.pelvis.x = (fl.x + fr.x) / 2; g.pelvis.z = (fl.z + fr.z) / 2;
+          g.pelvis.y = o.y; g.pelvis.yaw = o.yaw || 0; g.head = { yaw: o.head || 0, pitch: 0 };
+          return g;
+        };
         /* local frame: +x is the child's left; two steps that way, two back */
         [1, 1, -1, -1].forEach(function (dir) {
-          var lead = dir > 0 ? 'L' : 'R', trail = other(lead);
-          var xLead = cx + dir * KW / 2, xTrail = xLead - dir * 0.13;
-          tl.step({ key: 'close' + lead, he: 'רֶגֶל {A} לְיַד רֶגֶל {B}', term: N.term, en: N.en, lead: real(trail),
+          var lead = dir > 0 ? 'L' : 'R', trail = other(lead), lk = 'foot' + lead, tk = 'foot' + trail;
+          var ld = feet[lead], tr = feet[trail], look = dir * 45;
+          var xc = ld.x + dir * 0.09;
+          function pair(fLead, fTrail, o) { var a = {}; a[lead] = fLead; a[trail] = fTrail; return at(a.L, a.R, o); }
+          /* 1: the trailing foot swings round the front of the leading foot's toes and lands beside it */
+          tl.step({ key: 'cross' + lead, he: 'רֶגֶל {A} עוֹבֶרֶת מִלְּפָנִים', term: 'צַעַד מוּצְלָב', en: 'Kosa Ashi', lead: real(trail),
                     focus: [{ j: 'ankle' + real(trail), side: real(trail), floor: true }] });
-          var g = kibaAt(cx);
-          g['foot' + trail] = { x: xTrail, z: 0, yaw: 0, lift: 0, pitch: 0, toes: 0, roll: 0, neutral: 0 };
-          g.pelvis.x = (xLead + xTrail) / 2; g.pelvis.y = 0.48;
-          w = { pelvis: [0, 0.75], hips: [0, 0.75] }; w['foot' + real(trail)] = [0.15, 1];
-          tl.to(S(g), 0.5, { win: w });
+          w = { pelvis: [0, 1], hips: [0, 1] }; w[tk] = [0.1, 1];
+          tl.to(S(pair(F(ld.x, ld.z), F(ld.x + dir * 0.085, ld.z + 0.21, { lift: 0.05, neutral: 0.5 }),
+                       { y: KY + 0.012, yaw: dir * 8, head: look })), 0.32, { win: w });
+          w = {}; w[tk] = [0, 0.9];
+          tl.to(S(pair(F(ld.x, ld.z), F(xc, ZX), { y: KY + 0.012, yaw: dir * 12, head: look })), 0.24, { win: w });
           tl.hold(0.15);
+          /* 2: the leading foot comes out from behind and steps out into kiba dachi */
           tl.step({ key: 'out' + lead, he: 'רֶגֶל {A} לַצַּד', term: N.term, en: N.en, lead: real(lead),
                     focus: [{ j: 'ankle' + real(lead), side: real(lead), floor: true }] });
-          cx = xTrail + dir * KW / 2;
-          w = { pelvis: [0.15, 1], hips: [0.15, 1] }; w['foot' + real(lead)] = [0, 0.85];
-          tl.to(S(kibaAt(cx)), 0.5, { win: w });
+          var xn = xc + dir * KW;
+          w = { pelvis: [0.1, 1], hips: [0, 1] }; w[lk] = [0, 1];
+          tl.to(S(pair(F(xc + dir * 0.05, -0.13, { lift: 0.05, neutral: 0.5 }), F(xc, ZX), { y: KY + 0.008, yaw: dir * 4, head: look })), 0.26, { win: w });
+          w = {}; w[lk] = [0, 0.9];
+          tl.to(S(pair(F(xn, 0), F(xc, ZX), { y: KY, yaw: 0, head: look })), 0.26, { win: w });
           tl.hold(0.45);
+          feet[lead] = { x: xn, z: 0 }; feet[trail] = { x: xc, z: ZX };
         });
       } else {
         /* forward with the back foot, forward again, then back twice */

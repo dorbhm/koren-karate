@@ -170,11 +170,16 @@
     return tl;
   }
 
-  MV.categories.push({ id: 'kumite', he: 'סַנְבּוֹן קוּמִיטֶה', sub: 'תּוֹקֵף וּמָגֵן', en: 'Sanbon Kumite' });
-  MV.exercises.push({
-    id: 'kumite-sanbon', cat: 'kumite', num: '11-12', he: 'סַנְבּוֹן קוּמִיטֶה', en: 'Sanbon Kumite', sub: 'תּוֹקֵף וּמָגֵן, בְּלִי מַגָּע',
-    modes: ['inplace'], sides: false, kumite: true, travel: true, view: 'right',
-    sets: [{ v: 'jodan', he: 'ג\'וֹדַאן', en: 'Jodan' }, { v: 'chudan', he: 'צ\'וּדַאן', en: 'Chudan' }, { v: 'geri', he: 'מָאֶה גֶּרִי', en: 'Mae Geri' }],
-    build: build
+  /* Each attack with its block is its own exercise (the coach: every
+     defence gets the full three-step drill, not only age uke). */
+  MV.categories.push({ id: 'kumite', he: 'סַנְבּוֹן קוּמִיטֶה', sub: 'ג\'וֹדַאן, צ\'וּדַאן, מָאֶה גֶּרִי', en: 'Sanbon Kumite' });
+  [['jodan', 'א', 'ג\'וֹדַאן', 'Jodan'], ['chudan', 'ב', 'צ\'וּדַאן', 'Chudan'], ['geri', 'ג', 'מָאֶה גֶּרִי', 'Mae Geri']].forEach(function (q) {
+    var set = SETS[q[0]];
+    MV.exercises.push({
+      id: 'kumite-' + q[0], cat: 'kumite', num: '11-12' + q[1], he: 'סַנְבּוֹן ' + q[2], en: 'Sanbon Kumite ' + q[3],
+      sub: 'הַתְקָפָה: ' + set.att.term + ' · הֲגַנָּה: ' + set.def.term,
+      modes: ['inplace'], sides: false, kumite: true, travel: true, view: 'right',
+      build: function (opt) { return build({ mode: opt.mode, sides: opt.sides, set: q[0] }); }
+    });
   });
 })(window);

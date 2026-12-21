@@ -46,7 +46,9 @@
 
   function viewOf(id) { for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i].id === id) return VIEWS[i]; return VIEWS[0]; }
   function sides() { return S.side === 'both' ? [S.first, Moves.other(S.first)] : [S.side]; }
-  function exById(id) { for (var i = 0; i < Moves.exercises.length; i++) if (Moves.exercises[i].id === id) return Moves.exercises[i]; return null; }
+  /* links shared before the kumite was split into three */
+  var ALIAS = { 'kumite-sanbon': 'kumite-jodan' };
+  function exById(id) { id = ALIAS[id] || id; for (var i = 0; i < Moves.exercises.length; i++) if (Moves.exercises[i].id === id) return Moves.exercises[i]; return null; }
 
   /* ---------- voice ---------- */
   var Voice = (function () {
@@ -98,7 +100,7 @@
   }
   function stepNumber(i) {
     var st = TL.steps[i];
-    if (S.ex.kata) return st.move >= 1 && st.move <= 21 ? String(st.move) : '•';
+    if (S.ex.kata) return st.move >= 1 && st.move <= (TL.moveCount || 21) ? String(st.move) : '•';
     return String(i - firstStep() + 1);
   }
 
@@ -484,7 +486,7 @@
     kihon: { ex: 'kihon-01', key: 'block', view: { yaw: -45, pitch: 9 } },
     dachi: { ex: 'dachi-zenkutsu', key: 'knee', view: { yaw: -90, pitch: 9 } },
     kata:  { ex: 'kata-heian-shodan', key: 'm18', view: { yaw: -30, pitch: 9 } },
-    kumite: { ex: 'kumite-sanbon', key: 'def0', view: { yaw: 35, pitch: 9 } }
+    kumite: { ex: 'kumite-jodan', key: 'def0', view: { yaw: 35, pitch: 9 } }
   };
   function buildHome() {
     var grid = $('homeGrid');
@@ -564,7 +566,7 @@
     var sn = ex.sideNames || { R: 'יָמִין', L: 'שְׂמֹאל' };
     segFill('segSide', [{ v: 'R', html: '<i class="dot cR"></i>' + sn.R }, { v: 'L', html: '<i class="dot cL"></i>' + sn.L },
                         { v: 'both', html: '<i class="dot cR"></i><i class="dot cL"></i>שְׁנֵיהֶם' }]);
-    $('secRole').hidden = !ex.kumite; $('secSet').hidden = !ex.kumite;
+    $('secRole').hidden = !ex.kumite; $('secSet').hidden = !(ex.sets && ex.sets.length > 1);
     segFill('segRole', [{ v: 'att', html: '⚔️ תּוֹקֵף' }, { v: 'def', html: '🛡️ מָגֵן' }, { v: 'both', html: 'שְׁנֵיהֶם' }]);
     segFill('segSet', (ex.sets || []).map(function (x) { return { v: x.v, html: x.he }; }));
     $('secPart').hidden = !ex.kata;
